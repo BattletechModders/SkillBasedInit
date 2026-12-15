@@ -41,7 +41,7 @@ namespace SkillBasedInit
         public float DefaultTonnage = 120f;
 
         // NOTE: These are PHASES, NOT MODIFIERS. They MUST be inverted!
-        public Dictionary<int, int> InitBaseByTonnage = new Dictionary<int, int>();
+        public Dictionary<int, int> InitBaseByTonnage = [];
 
         public UnitCfg ShallowCopy()
         {
@@ -60,10 +60,7 @@ namespace SkillBasedInit
     public class PilotCfg
     {
         // Definition of any tags that should result in a flat initiative modifier
-        public Dictionary<string, int> PilotTagModifiers = new Dictionary<string, int>
-        {
-
-        };
+        public Dictionary<string, int> PilotTagModifiers = [];
     }
 
     public class IconCfg
@@ -80,8 +77,8 @@ namespace SkillBasedInit
             still to activate: 59, 177, 67 -> 0.231, 0.694, 0.262
             already activated: 11, 102, 35 -> 0.043, 0.4, 0.137
         */
-        public float[] ColorFriendlyUnactivated = new float[] { 0.231f, 0.694f, 0.262f, 1.0f };
-        public float[] ColorFriendlyAlreadyActivated = new float[] { 0.043f, 0.4f, 0.137f, 1.0f };
+        public float[] ColorFriendlyUnactivated = [0.231f, 0.694f, 0.262f, 1.0f];
+        public float[] ColorFriendlyAlreadyActivated = [0.043f, 0.4f, 0.137f, 1.0f];
         public Color FriendlyUnactivated;
         public Color FriendlyAlreadyActivated;
 
@@ -91,8 +88,8 @@ namespace SkillBasedInit
             still to activate: 133, 219, 246 -> 0.521, 0.858, 0.964
             already activated: 88, 139, 174 -> 0.345, 0.545, 0.682
         */
-        public float[] ColorAlliedUnactivated = new float[] { 0.521f, 0.858f, 0.964f, 1.0f };
-        public float[] ColorAlliedAlreadyActivated = new float[] { 0.345f, 0.545f, 0.682f, 1.0f };
+        public float[] ColorAlliedUnactivated = [0.521f, 0.858f, 0.964f, 1.0f];
+        public float[] ColorAlliedAlreadyActivated = [0.345f, 0.545f, 0.682f, 1.0f];
         public Color AlliedUnactivated;
         public Color AlliedAlreadyActivated;
 
@@ -102,8 +99,8 @@ namespace SkillBasedInit
             still to activate: 217, 221, 220 -> 0.850, 0.866, 0.862
             already activated: 119, 123, 126 -> 0.466, 0.482, 0.494    
         */
-        public float[] ColorNeutralUnactivated = new float[] { 0.850f, 0.866f, 0.862f, 1.0f };
-        public float[] ColorNeutralAlreadyActivated = new float[] { 0.466f, 0.482f, 0.494f, 1.0f };
+        public float[] ColorNeutralUnactivated = [0.850f, 0.866f, 0.862f, 1.0f];
+        public float[] ColorNeutralAlreadyActivated = [0.466f, 0.482f, 0.494f, 1.0f];
         public Color NeutralUnactivated;
         public Color NeutralAlreadyActivated;
 
@@ -113,28 +110,25 @@ namespace SkillBasedInit
             still to activate: 255, 8, 0 -> 1, 0.031, 0
             already activated: 124, 10, 2 -> 0.486, 0.039, 0.007
         */
-        public float[] ColorEnemyUnactivated = new float[] { 1.0f, 0.031f, 0f, 1.0f };
-        public float[] ColorEnemyAlreadyActivated = new float[] { 0.486f, 0.039f, 0.007f, 1.0f };
+        public float[] ColorEnemyUnactivated = [1.0f, 0.031f, 0f, 1.0f];
+        public float[] ColorEnemyAlreadyActivated = [0.486f, 0.039f, 0.007f, 1.0f];
         public Color EnemyUnactivated;
         public Color EnemyAlreadyActivated;
     }
 
     public class ModConfig
     {
-        public bool Debug = false;
-        public bool Trace = false;
+        public IconCfg Icons = new();
 
-        public IconCfg Icons = new IconCfg();
+        public ColorCfg Colors = new();
 
-        public ColorCfg Colors = new ColorCfg();
+        public PilotCfg Pilot = new();
 
-        public PilotCfg Pilot = new PilotCfg();
-
-        public UnitCfg Mech = new UnitCfg();
-        public UnitCfg Trooper = new UnitCfg();
-        public UnitCfg Naval = new UnitCfg();
-        public UnitCfg Vehicle = new UnitCfg();
-        public TurretCfg Turret = new TurretCfg();
+        public UnitCfg Mech = new();
+        public UnitCfg Trooper = new();
+        public UnitCfg Naval = new();
+        public UnitCfg Vehicle = new();
+        public TurretCfg Turret = new();
 
         public void Init()
         {
@@ -233,48 +227,47 @@ namespace SkillBasedInit
 
         public void LogConfig()
         {
-            Mod.Log.Info?.Write("=== MOD CONFIG BEGIN ===");
-            Mod.Log.Info?.Write($"  DEBUG:{this.Debug} Trace:{this.Trace}");
+            Mod.Log.Info?.Log("=== MOD CONFIG BEGIN ===");
 
-            Mod.Log.Info?.Write($"  == Pilot Tag Modifiers");
+            Mod.Log.Info?.Log($"  == Pilot Tag Modifiers");
             foreach (KeyValuePair<string, int> kvp in Pilot.PilotTagModifiers)
             {
-                Mod.Log.Info?.Write($"    tag:{kvp.Key} modifier:{kvp.Value}");
+                Mod.Log.Info?.Log($"    tag:{kvp.Key} modifier:{kvp.Value}");
             }
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write($"  == MECH ==");
-            Mod.Log.Info?.Write($"  TypeMod: {this.Mech.TypeMod} DefaultTonnage: {this.Mech.DefaultTonnage}" +
+            Mod.Log.Info?.Log($"  == MECH ==");
+            Mod.Log.Info?.Log($"  TypeMod: {this.Mech.TypeMod} DefaultTonnage: {this.Mech.DefaultTonnage}" +
                 $" CrippledMod (max: {this.Mech.CrippledModifierMax} min: {this.Mech.CrippledModifierMin})" +
                 $" Hesitation: (max: {this.Mech.HesitationMax} min: {this.Mech.HesitationMin}) " +
                 $" Prone: (max: {this.Mech.ProneModifierMax} min: {this.Mech.ProneModifierMin}) " +
                 $" Randomness: (max: {this.Mech.RandomnessMax} min: {this.Mech.RandomnessMin}) " +
                 $" Shutdown: (max: {this.Mech.ShutdownModifierMax} min: {this.Mech.ShutdownModifierMin})");
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write($"  == TROOPER ==");
-            Mod.Log.Info?.Write($"  TypeMod: {this.Trooper.TypeMod}");
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log($"  == TROOPER ==");
+            Mod.Log.Info?.Log($"  TypeMod: {this.Trooper.TypeMod}");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write($"  == VEHICLE ==");
-            Mod.Log.Info?.Write($"  TypeMod: {this.Vehicle.TypeMod}" +
+            Mod.Log.Info?.Log($"  == VEHICLE ==");
+            Mod.Log.Info?.Log($"  TypeMod: {this.Vehicle.TypeMod}" +
                 $" CrippledMod (max: {this.Mech.CrippledModifierMax} min: {this.Mech.CrippledModifierMin})"
                 );
 
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write($"  == NAVAL ==");
-            Mod.Log.Info?.Write($"  TypeMod: {this.Vehicle.TypeMod}" +
+            Mod.Log.Info?.Log($"  == NAVAL ==");
+            Mod.Log.Info?.Log($"  TypeMod: {this.Vehicle.TypeMod}" +
                 $" CrippledMod (max: {this.Mech.CrippledModifierMax} min: {this.Mech.CrippledModifierMin})"
                 );
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write($"  == TURRET ==");
-            Mod.Log.Info?.Write($"  TypeMod: {this.Turret.TypeMod}  " +
+            Mod.Log.Info?.Log($"  == TURRET ==");
+            Mod.Log.Info?.Log($"  TypeMod: {this.Turret.TypeMod}  " +
                 $"Tonnages (Light:{this.Turret.LightTonnage}  Medium:{this.Turret.MediumTonnage}  Heavy:{this.Turret.HeavyTonnage}  Default:{this.Turret.DefaultTonnage}) ");
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("=== MOD CONFIG END ===");
+            Mod.Log.Info?.Log("=== MOD CONFIG END ===");
         }
     }
 }

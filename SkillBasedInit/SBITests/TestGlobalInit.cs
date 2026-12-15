@@ -11,7 +11,7 @@ namespace SBITests
     {
         public const int FirstPhase = 1;
         public const int LastPhase = 30;
-        public static UnitCfg DefaultUnitCfg = new UnitCfg()
+        public static UnitCfg DefaultUnitCfg = new()
         {
             TypeMod = 0,
             RandomnessMax = 0,
@@ -47,7 +47,7 @@ namespace SBITests
                     { 999, 6 } // 105+
                 }
         };
-        public static TurretCfg DefaultTurretCfg = new TurretCfg()
+        public static TurretCfg DefaultTurretCfg = new()
         {
             TypeMod = 0,
             RandomnessMax = 0,
@@ -110,13 +110,10 @@ namespace SBITests
             IRBTModUtils.Mod.Config = new IRBTModUtils.ModConfig();
             IRBTModUtils.Mod.Config.Init();
 
-            IRBTModUtils.Mod.Log = new DeferringLogger(null, string.Empty, string.Empty, false, false);
-
-            Mod.Log = new DeferringLogger(null, string.Empty, string.Empty, false, false);
-
-            Mod.Config = new ModConfig();
-
-            Mod.Config.Mech = TestConsts.DefaultUnitCfg.ShallowCopy();
+            Mod.Config = new ModConfig
+            {
+                Mech = TestConsts.DefaultUnitCfg.ShallowCopy()
+            };
             Mod.Config.Mech.TypeMod = 1;
 
             Mod.Config.Trooper = TestConsts.DefaultUnitCfg.ShallowCopy();
@@ -131,9 +128,11 @@ namespace SBITests
             Mod.Config.Turret = TestConsts.DefaultTurretCfg;
             Mod.Config.Turret.TypeMod = 5;
 
-            CUSettings testCUSettings = new CustomUnits.CUSettings();
-            testCUSettings.PartialMovementOnlyWalkByDefault = false;
-            testCUSettings.AllowRotateWhileJumpByDefault = false;
+            CUSettings testCUSettings = new()
+            {
+                PartialMovementOnlyWalkByDefault = false,
+                AllowRotateWhileJumpByDefault = false
+            };
             CustomUnits.Core.Settings = testCUSettings;
 
             // Initialize Harmony

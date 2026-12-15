@@ -10,7 +10,7 @@ namespace SkillBasedInit
     {
         public static void Postfix(AbstractActor __instance, int round)
         {
-            Mod.Log.Trace?.Write("AA:ONR - entered.");
+            Mod.Log.Trace?.Log("AA:ONR - entered.");
             InitiativeHelper.UpdateInitiative(__instance);
         }
     }
@@ -20,24 +20,24 @@ namespace SkillBasedInit
     {
         public static void Postfix(AbstractActor __instance)
         {
-            Mod.Log.Trace?.Write($"AA:DU - entered.");
+            Mod.Log.Trace?.Log($"AA:DU - entered.");
 
             int penalty = __instance.GetHesitationPenalty();
             int newInit = __instance.Initiative + penalty;
-            if (newInit > Mod.MaxPhase) newInit = Mod.MaxPhase;
+            if (newInit > ModConsts.MaxPhase) newInit = ModConsts.MaxPhase;
 
-            Mod.Log.Debug?.Write($"  Deferring Actor:({__instance.DistinctId()}) initiative:{__instance.Initiative} by:{penalty} to:{newInit}");
+            Mod.Log.Debug?.Log($"  Deferring Actor:({__instance.DistinctId()}) initiative:{__instance.Initiative} by:{penalty} to:{newInit}");
             __instance.Initiative = newInit;
 
             // Save the penalty to the actor for next round
             try
             {
                 __instance.StatCollection.ModifyStat<int>(__instance.GUID, -1, ModStats.STATE_HESITATION, StatCollection.StatOperation.Int_Add, penalty);
-                Mod.Log.Info?.Write($"Hesitation increased to {__instance.StatCollection.GetValue<int>(ModStats.STATE_HESITATION)} for actor: {__instance.DistinctId()}");
+                Mod.Log.Info?.Log($"Hesitation increased to {__instance.StatCollection.GetValue<int>(ModStats.STATE_HESITATION)} for actor: {__instance.DistinctId()}");
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e, $"Failed to update init for actor: {__instance.DistinctId()} to {newInit}");
+                Mod.Log.Error?.Log($"Failed to update init for actor: {__instance.DistinctId()} to {newInit}", e);
             }
 
         }
@@ -49,7 +49,7 @@ namespace SkillBasedInit
     {
         public static void Postfix(AbstractActor __instance, ref string __result, int initiative)
         {
-            Mod.Log.Trace?.Write($"AA:ITS - entered for init:{initiative}.");
+            Mod.Log.Trace?.Log($"AA:ITS - entered for init:{initiative}.");
             switch (initiative)
             {
                 case 1:
@@ -143,23 +143,23 @@ namespace SkillBasedInit
                     __result = "1";
                     break;
                 default:
-                    if (initiative > Mod.MaxPhase)
+                    if (initiative > ModConsts.MaxPhase)
                     {
                         // This looks weird, but it's the only place we can intercept a negative init that I've found.
-                        if (__instance != null) { __instance.Initiative = Mod.MaxPhase; }
-                        Mod.Log.Info?.Write($"AbstractActor:InitiativeToString - ERROR - Bad initiative of {initiative} detected!");
+                        if (__instance != null) { __instance.Initiative = ModConsts.MaxPhase; }
+                        Mod.Log.Info?.Log($"AbstractActor:InitiativeToString - ERROR - Bad initiative of {initiative} detected!");
                         __result = "1";
                     }
-                    else if (initiative < Mod.MinPhase)
+                    else if (initiative < ModConsts.MinPhase)
                     {
                         // This looks weird, but it's the only place we can intercept a negative init that I've found.
-                        if (__instance != null) { __instance.Initiative = Mod.MinPhase; }
-                        Mod.Log.Info?.Write($"AbstractActor:InitiativeToString - ERROR - Bad initiative of {initiative} detected!");
+                        if (__instance != null) { __instance.Initiative = ModConsts.MinPhase; }
+                        Mod.Log.Info?.Log($"AbstractActor:InitiativeToString - ERROR - Bad initiative of {initiative} detected!");
                         __result = "30";
                     }
                     break;
             }
-            Mod.Log.Trace?.Write($" returning {__result} for initiative {initiative}");
+            Mod.Log.Trace?.Log($" returning {__result} for initiative {initiative}");
         }
     }
 
@@ -170,14 +170,14 @@ namespace SkillBasedInit
     {
         public static void Postfix(AbstractActor __instance, bool __result)
         {
-            Mod.Log.Debug?.Write("AA:HVI - entered.");
-            bool isValid = __instance.Initiative >= Mod.MinPhase && __instance.Initiative <= Mod.MaxPhase;
+            Mod.Log.Debug?.Log("AA:HVI - entered.");
+            bool isValid = __instance.Initiative >= ModConsts.MinPhase && __instance.Initiative <= ModConsts.MaxPhase;
             if (!isValid)
             {
-                Mod.Log.Info?.Write($"Actor:{__instance.DistinctId()} has invalid initiative {__instance.Initiative}!");
+                Mod.Log.Info?.Log($"Actor:{__instance.DistinctId()} has invalid initiative {__instance.Initiative}!");
             }
             __result = isValid;
-            Mod.Log.Debug?.Write($"AbstractActor:HasValidInitiative returning {__result} for {__instance.Initiative}");
+            Mod.Log.Debug?.Log($"AbstractActor:HasValidInitiative returning {__result} for {__instance.Initiative}");
         }
     }
 
@@ -187,7 +187,7 @@ namespace SkillBasedInit
     {
         public static void Postfix(AbstractActor __instance, ref int __result, StatCollection ___statCollection)
         {
-            Mod.Log.Trace?.Write("AA:BI - entered.");
+            Mod.Log.Trace?.Log("AA:BI - entered.");
 
             if (__instance.Combat.TurnDirector.IsInterleaved)
             {
@@ -195,26 +195,26 @@ namespace SkillBasedInit
                 int phaseMod = ___statCollection.GetValue<int>("PhaseModifier");
                 int modifiedInit = baseInit + phaseMod;
 
-                if (modifiedInit < Mod.MinPhase)
+                if (modifiedInit < ModConsts.MinPhase)
                 {
-                    Mod.Log.Info?.Write($"Actor:({__instance.DistinctId()}) being set to {Mod.MinPhase} due to BaseInit:{baseInit} + PhaseMod:{phaseMod}");
-                    __result = Mod.MinPhase;
+                    Mod.Log.Info?.Log($"Actor:({__instance.DistinctId()}) being set to {ModConsts.MinPhase} due to BaseInit:{baseInit} + PhaseMod:{phaseMod}");
+                    __result = ModConsts.MinPhase;
                 }
-                else if (modifiedInit > Mod.MaxPhase)
+                else if (modifiedInit > ModConsts.MaxPhase)
                 {
-                    Mod.Log.Info?.Write($"Actor:({__instance.DistinctId()}) being set to {Mod.MaxPhase} due to BaseInit:{baseInit} + PhaseMod:{phaseMod}");
-                    __result = Mod.MaxPhase;
+                    Mod.Log.Info?.Log($"Actor:({__instance.DistinctId()}) being set to {ModConsts.MaxPhase} due to BaseInit:{baseInit} + PhaseMod:{phaseMod}");
+                    __result = ModConsts.MaxPhase;
                 }
                 else
                 {
                     __result = modifiedInit;
-                    Mod.Log.Info?.Write($"Actor:({__instance.DistinctId()}) has stats BaseInit:{baseInit} + PhaseMod:{phaseMod} = modifiedInit:{modifiedInit}.");
+                    Mod.Log.Info?.Log($"Actor:({__instance.DistinctId()}) has stats BaseInit:{baseInit} + PhaseMod:{phaseMod} = modifiedInit:{modifiedInit}.");
                 }
             }
             else
             {
-                Mod.Log.Debug?.Write($"Actor:({__instance.DistinctId()}) is non-interleaved, returning phase: {Mod.MaxPhase}.");
-                __result = Mod.MaxPhase;
+                Mod.Log.Debug?.Log($"Actor:({__instance.DistinctId()}) is non-interleaved, returning phase: {ModConsts.MaxPhase}.");
+                __result = ModConsts.MaxPhase;
             }
 
         }
@@ -226,15 +226,15 @@ namespace SkillBasedInit
     {
         static void Postfix(AbstractActor __instance)
         {
-            Mod.Log.Info?.Write($"Initializing statistics for actor: {__instance.DistinctId()}");
+            Mod.Log.Info?.Log($"Initializing statistics for actor: {__instance.DistinctId()}");
 
             // Static init values that default to a specific value
             int tonnageMod = __instance.GetBaseInitByTonnage();
-            Mod.Log.Info?.Write($"  -- tonnageMod: {tonnageMod}");
+            Mod.Log.Info?.Log($"  -- tonnageMod: {tonnageMod}");
             __instance.StatCollection.AddStatistic<int>(ModStats.STATE_TONNAGE_INIT_MOD, tonnageMod);
 
             int typeMod = __instance.GetTypeModifier();
-            Mod.Log.Info?.Write($"  -- typeMod: {typeMod}");
+            Mod.Log.Info?.Log($"  -- typeMod: {typeMod}");
             __instance.StatCollection.AddStatistic<int>(ModStats.STATE_UNIT_TYPE_INIT_MOD, typeMod);
 
             // Modifiers to various effects
@@ -255,7 +255,7 @@ namespace SkillBasedInit
             if (pilot != null)
             {
                 int pilotTagsMod = PilotHelper.GetTagsModifier(pilot);
-                Mod.Log.Info?.Write($"  -- pilotTagsMod: {pilotTagsMod}");
+                Mod.Log.Info?.Log($"  -- pilotTagsMod: {pilotTagsMod}");
                 __instance.StatCollection.AddStatistic<int>(ModStats.STATE_PILOT_TAGS_INIT_MOD, pilotTagsMod);
 
                 pilot.StatCollection.AddStatistic<int>(ModStats.MOD_SKILL_GUNNERY, 0);

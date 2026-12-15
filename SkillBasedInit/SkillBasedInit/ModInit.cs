@@ -1,4 +1,5 @@
 ﻿using IRBTModUtils.Logging;
+using ModTek.Public;
 using Newtonsoft.Json;
 using System;
 using System.Diagnostics;
@@ -11,58 +12,50 @@ namespace SkillBasedInit
     {
 
         public const string HarmonyPackage = "us.frostraptor.SkillBasedInit";
-        public const string LogName = "skill_based_init";
-        public const string LogLabel = "SBI";
-
-        public static DeferringLogger Log;
+        public static NullableLogger Log = NullableLogger.GetLogger("SkillBasedInit", NullableLogger.TraceLogLevel);
         public static string ModDir;
         public static ModConfig Config;
         public static ModText LocalizedText;
-        public static readonly Random Random = new Random();
-
-        public const int MaxPhase = 30;
-        public const int MinPhase = 1;
+        public static readonly Random Random = new();
 
         public static void Init(string modDirectory, string settingsJSON)
         {
             ModDir = modDirectory;
+            Log.Debug?.Log($"ModDir is:{modDirectory}");
+            Assembly asm = Assembly.GetExecutingAssembly();
+            FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(asm.Location);
+            Log.Info?.Log($"Assembly version: {fvi.FileVersion}");
 
-            Exception configE;
             try
             {
-                Mod.Config = JsonConvert.DeserializeObject<ModConfig>(settingsJSON);
+                string settingsFile = Path.Combine(modDirectory, "settings.json");
+                using StreamReader reader = new(settingsFile);
+                string settingsText = reader.ReadToEnd();
+                Mod.Config = JsonConvert.DeserializeObject<ModConfig>(settingsText);
             }
             catch (Exception e)
             {
-                configE = e;
                 Mod.Config = new ModConfig();
+                Log.Warning?.Log($"Failed to read settings file!", e);
             }
-            finally
-            {
-                Mod.Config.Init();
-            }
-
-            Log = new DeferringLogger(modDir: modDirectory, logFilename: Mod.LogName, logLabel: Mod.LogLabel, isDebug: Config.Debug, isTrace: Config.Trace);
-            Log.Debug?.Write($"ModDir is:{modDirectory}");
-            Log.Debug?.Write($"mod.json settings are:({settingsJSON})");
+            Mod.Config.Init();
             Mod.Config.LogConfig();
 
             // Read localization
-            string localizationPath = Path.Combine(ModDir, "./mod_localized_text.json");
+            string localizationPath = Path.Combine(modDirectory, "./localized_text.json");
             try
             {
                 string jsonS = File.ReadAllText(localizationPath);
                 Mod.LocalizedText = JsonConvert.DeserializeObject<ModText>(jsonS);
+                Mod.Log.Info?.Log("Successfully read mod localization files.");
             }
             catch (Exception e)
             {
                 Mod.LocalizedText = new ModText();
-                Log.Error?.Write(e, $"Failed to read localizations from: {localizationPath} due to error!");
+                Mod.Log.Error?.Log($"Failed to read localizations from: {localizationPath} due to error!", e);
             }
-
-            Assembly asm = Assembly.GetExecutingAssembly();
-            FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(asm.Location);
-            Log.Info?.Write($"Assembly version: {fvi.ProductVersion}");
+            Mod.LocalizedText.InitUnset();
+            Mod.LocalizedText.LogConfig();
 
             Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly(), HarmonyPackage);
         }

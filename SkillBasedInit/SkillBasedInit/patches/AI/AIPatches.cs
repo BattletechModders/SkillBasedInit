@@ -19,18 +19,18 @@ namespace SkillBasedInit.patches
         {
             if (!__runOriginal) return;
 
-            Mod.Log.Trace?.Write("AE:ADFP:pre - entered.");
+            Mod.Log.Trace?.Log("AE:ADFP:pre - entered.");
 
-            Mod.Log.Trace?.Write($"  ---- AE_ADFP: Building list.");
+            Mod.Log.Trace?.Log($"  ---- AE_ADFP: Building list.");
             List<AbstractActor> list = new List<AbstractActor>();
             Dictionary<int, List<AbstractActor>> dictionary = new Dictionary<int, List<AbstractActor>>();
             int i;
-            for (i = Mod.MinPhase; i <= Mod.MaxPhase; i++)
+            for (i = ModConsts.MinPhase; i <= ModConsts.MaxPhase; i++)
             {
                 dictionary[i] = new List<AbstractActor>();
             }
 
-            Mod.Log.Trace?.Write($"  ---- AE_ADFP: Mapping lance to init.");
+            Mod.Log.Trace?.Log($"  ---- AE_ADFP: Mapping lance to init.");
             for (int j = 0; j < unit.lance.unitGuids.Count; j++)
             {
                 string text = unit.lance.unitGuids[j];
@@ -42,7 +42,7 @@ namespace SkillBasedInit.patches
                 }
             }
 
-            Mod.Log.Trace?.Write($"  ---- AE_ADFP: Mapping all actors.");
+            Mod.Log.Trace?.Log($"  ---- AE_ADFP: Mapping all actors.");
             int currentPhase = unit.Combat.TurnDirector.CurrentPhase;
             for (int k = 0; k < dictionary[currentPhase].Count; k++)
             {
@@ -53,14 +53,14 @@ namespace SkillBasedInit.patches
                 }
             }
 
-            Mod.Log.Trace?.Write($"  ---- AE_ADFP: actors for init");
+            Mod.Log.Trace?.Log($"  ---- AE_ADFP: actors for init");
             i = currentPhase;
             while (target.Initiative != i)
             {
                 i++;
-                if (i > Mod.MaxPhase)
+                if (i > ModConsts.MaxPhase)
                 {
-                    i = Mod.MinPhase;
+                    i = ModConsts.MinPhase;
                 }
                 for (int l = 0; l < dictionary[i].Count; l++)
                 {
@@ -69,12 +69,12 @@ namespace SkillBasedInit.patches
                 }
             }
 
-            Mod.Log.Trace?.Write($"  ---- AE_ADFP: Calulating");
+            Mod.Log.Trace?.Log($"  ---- AE_ADFP: Calulating");
             float num = 0f;
             float num2 = 0f;
             int evasivePipsCurrent = target.EvasivePipsCurrent;
             int evasivePipsCurrent2 = Mathf.Max(0, evasivePipsCurrent - pipsRemoved);
-            Mod.Log.Debug?.Write($"  ---- AE_ADFP: Assumes we can remove: {evasivePipsCurrent2} pips ");
+            Mod.Log.Debug?.Log($"  ---- AE_ADFP: Assumes we can remove: {evasivePipsCurrent2} pips ");
             for (int m = 0; m < list.Count; m++)
             {
                 AbstractActor abstractActor2 = list[m];

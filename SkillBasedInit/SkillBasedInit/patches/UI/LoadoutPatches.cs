@@ -17,7 +17,7 @@ namespace SkillBasedInit.Patches
         public static void Postfix(MechBayMechInfoWidget __instance, MechDef ___selectedMech,
             GameObject ___initiativeObj, TextMeshProUGUI ___initiativeText, HBSTooltip ___initiativeTooltip)
         {
-            Mod.Log.Trace?.Write("MBMIW:SI:post - entered.");
+            Mod.Log.Trace?.Log("MBMIW:SI:post - entered.");
 
             if (___initiativeObj == null || ___initiativeText == null)
             {
@@ -58,7 +58,7 @@ namespace SkillBasedInit.Patches
                 ___initiativeText.SetText($"{tonnageMod + typeMod}");
 
                 // --- Tooltip ---
-                int maxInit = Math.Max(tonnageMod + typeMod, Mod.MinPhase);
+                int maxInit = Math.Max(tonnageMod + typeMod, ModConsts.MinPhase);
                 details.Add(new Text(Mod.LocalizedText.MechBay[ModText.LT_MB_EXPECTED_NO_PILOT], new object[] { maxInit }).ToString());
 
                 string tooltipTitle = $"{___selectedMech.Name}";
@@ -79,7 +79,7 @@ namespace SkillBasedInit.Patches
         public static void Postfix(LanceLoadoutSlot __instance, GameObject ___initiativeObj, TextMeshProUGUI ___initiativeText,
             UIColorRefTracker ___initiativeColor, HBSTooltip ___initiativeTooltip, LanceConfiguratorPanel ___LC)
         {
-            Mod.Log.Trace?.Write("LLS:RID:post - entered.");
+            Mod.Log.Trace?.Log("LLS:RID:post - entered.");
 
             if (___initiativeObj == null || ___initiativeText == null || ___initiativeColor == null || ___initiativeTooltip == null)
             {
@@ -95,7 +95,7 @@ namespace SkillBasedInit.Patches
             }
             else
             {
-                Mod.Log.Debug?.Write($"Building init data for mechdef: {__instance.SelectedMech.name} with pilot: {__instance.SelectedPilot.name}");
+                Mod.Log.Debug?.Log($"Building init data for mechdef: {__instance.SelectedMech.name} with pilot: {__instance.SelectedPilot.name}");
 
                 int initValue = 0;
 
@@ -138,8 +138,8 @@ namespace SkillBasedInit.Patches
                 }
 
                 // --- Tooltip ---
-                int maxInit = Math.Max(initValue + randomnessBounds[0], Mod.MinPhase);
-                int minInit = Math.Max(initValue + randomnessBounds[1], Mod.MinPhase);
+                int maxInit = Math.Max(initValue + randomnessBounds[0], ModConsts.MinPhase);
+                int minInit = Math.Max(initValue + randomnessBounds[1], ModConsts.MinPhase);
                 int avgMod = (int)Math.Ceiling((maxInit - minInit) / 2f);
                 int avgInit = maxInit - avgMod;
 

@@ -9,7 +9,7 @@ namespace SkillBasedInit.Helper
         // Init of 1 = phase 30, 6 = 24, 10 = 21, 30 = 1
         public static int PhaseToInitiative(int phase)
         {
-            int initiative = (Mod.MaxPhase + 1) - phase;
+            int initiative = (ModConsts.MaxPhase + 1) - phase;
             return initiative;
         }
 
@@ -17,28 +17,28 @@ namespace SkillBasedInit.Helper
         // Init of 1 = phase 30, 6 = 24, 10 = 21, 30 = 1
         public static int InitiativeToPhase(int initiative)
         {
-            int phase = (Mod.MaxPhase + 1) - initiative;
+            int phase = (ModConsts.MaxPhase + 1) - initiative;
             return phase;
         }
 
         public static void UpdateInitiative(AbstractActor actor)
         {
 
-            Mod.Log.Info?.Write($"Updating initiative for actor: {actor.DistinctId()}");
+            Mod.Log.Info?.Log($"Updating initiative for actor: {actor.DistinctId()}");
 
             if (!actor.Combat.TurnDirector.IsInterleaved)
             {
                 actor.Initiative = actor.Combat.TurnDirector.NonInterleavedPhase;
-                Mod.Log.Info?.Write($"  combat is not interleaved, using phase: {actor.Initiative})");
+                Mod.Log.Info?.Log($"  combat is not interleaved, using phase: {actor.Initiative})");
                 return;
             }
 
             // If the actor is dead, skip them
             if (actor.IsDead || actor.IsFlaggedForDeath)
             {
-                actor.Initiative = Mod.MaxPhase;
-                Mod.Log.Info?.Write($"  actor is dead, setting init to MaxPhase: {Mod.MaxPhase}");
-                actor.StatCollection.Set<int>(ModStats.ROUND_INIT, Mod.MaxPhase);
+                actor.Initiative = ModConsts.MaxPhase;
+                Mod.Log.Info?.Log($"  actor is dead, setting init to MaxPhase: {ModConsts.MaxPhase}");
+                actor.StatCollection.Set<int>(ModStats.ROUND_INIT, ModConsts.MaxPhase);
                 return;
             }
 
@@ -53,7 +53,7 @@ namespace SkillBasedInit.Helper
 
             int pilotTagsMod = actor.StatCollection.GetValue<int>(ModStats.STATE_PILOT_TAGS_INIT_MOD);
             roundInitiative += pilotTagsMod;
-            Mod.Log.Info?.Write(
+            Mod.Log.Info?.Log(
                 $"roundInit: {roundInitiative} <=" +
                 $"  tonnageBase: {tonnageMod}" +
                 $"  unitType: {typeMod}" +
@@ -70,7 +70,7 @@ namespace SkillBasedInit.Helper
             // Misc mod is a phase mod, so invert it.
             int miscMod = actor.StatCollection.GetValue<int>(ModStats.MOD_MISC) * -1;
             roundInitiative += miscMod;
-            Mod.Log.Info?.Write(
+            Mod.Log.Info?.Log(
                 $"roundInit: {roundInitiative} <=" +
                 $"  injuryMod: {injuryMod}" +
                 $"  miscMod: {miscMod}"
@@ -82,7 +82,7 @@ namespace SkillBasedInit.Helper
             {
                 // Actor was hit by a called shot sometime after its turn, apply the penalty
                 roundInitiative += calledShotMod;
-                Mod.Log.Info?.Write($"roundInit: {roundInitiative} <=  calledShotState: {calledShotMod}");
+                Mod.Log.Info?.Log($"roundInit: {roundInitiative} <=  calledShotState: {calledShotMod}");
                 actor.StatCollection.Set<int>(ModStats.STATE_CALLED_SHOT, 0);
             }
 
@@ -90,7 +90,7 @@ namespace SkillBasedInit.Helper
             if (vigilanceMod != 0)
             {
                 roundInitiative += vigilanceMod;
-                Mod.Log.Info?.Write($"roundInit: {roundInitiative} <=  vigilanceState: {vigilanceMod}");
+                Mod.Log.Info?.Log($"roundInit: {roundInitiative} <=  vigilanceState: {vigilanceMod}");
                 actor.StatCollection.Set<int>(ModStats.STATE_VIGILIANCE, 0);
             }
 
@@ -100,7 +100,7 @@ namespace SkillBasedInit.Helper
             roundInitiative += crippledMod;
             int shutdownMod = actor.ShutdownInitMod();
             roundInitiative += shutdownMod;
-            Mod.Log.Info?.Write($"roundInit: {roundInitiative} <=  proneInitModifier: {proneMod}  " +
+            Mod.Log.Info?.Log($"roundInit: {roundInitiative} <=  proneInitModifier: {proneMod}  " +
                 $"crippledInitModifier: {crippledMod}  " +
                 $"shutdownInitModifier: {shutdownMod}");
 
@@ -118,14 +118,14 @@ namespace SkillBasedInit.Helper
             int randomnessMod = pilot.RandomnessModifier(unitConfig);
             roundInitiative += randomnessMod;
 
-            Mod.Log.Info?.Write($"roundInit: {roundInitiative} <=  tacticsMod: {tacticsMod}  inspiredMod: {inspiredMod} randomnessMod: {randomnessMod}");
+            Mod.Log.Info?.Log($"roundInit: {roundInitiative} <=  tacticsMod: {tacticsMod}  inspiredMod: {inspiredMod} randomnessMod: {randomnessMod}");
 
             if (actor.StatCollection.GetValue<int>(ModStats.STATE_HESITATION) != 0)
             {
                 // Tactics mod is raw, so reduce hestitation init by raw statics modifier
                 int hestiationReduction = pilot.SBITacticsMod() + 1;
                 int reducedHesitation = actor.StatCollection.GetValue<int>(ModStats.STATE_HESITATION) - hestiationReduction;
-                Mod.Log.Info?.Write($"  hesitationMod: {actor.StatCollection.GetValue<int>(ModStats.STATE_HESITATION)} - tacticsMod: {hestiationReduction} => {reducedHesitation}");
+                Mod.Log.Info?.Log($"  hesitationMod: {actor.StatCollection.GetValue<int>(ModStats.STATE_HESITATION)} - tacticsMod: {hestiationReduction} => {reducedHesitation}");
                 if (reducedHesitation < 0) reducedHesitation = 0;
                 roundInitiative += reducedHesitation;
                 actor.StatCollection.Set<int>(ModStats.STATE_HESITATION, reducedHesitation);
@@ -134,18 +134,18 @@ namespace SkillBasedInit.Helper
             // Normalize values
             if (roundInitiative <= 0)
             {
-                roundInitiative = Mod.MinPhase;
-                Mod.Log.Info?.Write($"  Round init {roundInitiative} less than 0, setting to 1.");
+                roundInitiative = ModConsts.MinPhase;
+                Mod.Log.Info?.Log($"  Round init {roundInitiative} less than 0, setting to 1.");
             }
             else if (roundInitiative > 30)
             {
-                roundInitiative = Mod.MaxPhase;
-                Mod.Log.Info?.Write($"  Round init {roundInitiative} greater than 30, setting to 30.");
+                roundInitiative = ModConsts.MaxPhase;
+                Mod.Log.Info?.Log($"  Round init {roundInitiative} greater than 30, setting to 30.");
             }
 
             actor.Initiative = roundInitiative;
             int newPhase = InitiativeHelper.InitiativeToPhase(roundInitiative);
-            Mod.Log.Info?.Write($"  actor.Initiative: {actor.Initiative} => phase: {newPhase}");
+            Mod.Log.Info?.Log($"  actor.Initiative: {actor.Initiative} => phase: {newPhase}");
         }
 
         // Calculate the left and right phase boundaries *as initiative* 
@@ -165,20 +165,20 @@ namespace SkillBasedInit.Helper
         {
 
             // Normalize phase to initiative values
-            int currentInit = (Mod.MaxPhase + 1) - currentPhase;
+            int currentInit = (ModConsts.MaxPhase + 1) - currentPhase;
 
             int midPoint = currentInit;
-            if (midPoint + 2 > Mod.MaxPhase || midPoint + 1 > Mod.MaxPhase)
+            if (midPoint + 2 > ModConsts.MaxPhase || midPoint + 1 > ModConsts.MaxPhase)
             {
-                midPoint = Mod.MaxPhase - 2;
+                midPoint = ModConsts.MaxPhase - 2;
             }
-            else if (midPoint - 2 < Mod.MinPhase || midPoint - 1 < Mod.MinPhase)
+            else if (midPoint - 2 < ModConsts.MinPhase || midPoint - 1 < ModConsts.MinPhase)
             {
-                midPoint = Mod.MinPhase + 2;
+                midPoint = ModConsts.MinPhase + 2;
             }
 
             int[] bounds = new int[] { midPoint + 2, midPoint + 1, midPoint, midPoint - 1, midPoint - 2 };
-            //Mod.Log.Info?.Write($"For phase {currentPhase}, init bounds are: {bounds[0]} to {bounds[4]}");
+            //Mod.Log.Info?.Log($"For phase {currentPhase}, init bounds are: {bounds[0]} to {bounds[4]}");
             return bounds;
         }
     }

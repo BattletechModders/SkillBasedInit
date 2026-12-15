@@ -9,18 +9,18 @@ namespace SkillBasedInit.patches
     {
         public static void Postfix()
         {
-            Mod.Log.Trace?.Write("CGS:_I entered.");
-            Mod.Log.Debug?.Write("Caching CombatGameState");
+            Mod.Log.Trace?.Log("CGS:_I entered.");
+            Mod.Log.Debug?.Log("Caching CombatGameState");
 
             // Pre-load our required icons, otherwise DM will unload them as they aren't necessary
             DataManager dm = UnityGameInstance.BattleTechGame.DataManager;
             LoadRequest loadRequest = dm.CreateLoadRequest();
 
             // Need to load each unique icon
-            Mod.Log.Info?.Write("LOADING EFFECT ICONS...");
+            Mod.Log.Info?.Log("LOADING EFFECT ICONS...");
             loadRequest.AddLoadRequest<SVGAsset>(BattleTechResourceType.SVGAsset, Mod.Config.Icons.Stopwatch, null);
             loadRequest.ProcessRequests();
-            Mod.Log.Info?.Write("  ICON LOADING COMPLETE!");
+            Mod.Log.Info?.Log("  ICON LOADING COMPLETE!");
         }
     }
 

@@ -16,7 +16,7 @@ namespace SkillBasedInit.patches
         // Display the initiative modifiers for the current unit as a buff that folks can hover over for details.
         public static void Postfix(CombatHUDStatusPanel __instance)
         {
-            Mod.Log.Trace?.Write("___ CombatHUDStatusPanel:ShowActorStatuses:post - entered.");
+            Mod.Log.Trace?.Log("___ CombatHUDStatusPanel:ShowActorStatuses:post - entered.");
 
             if (__instance.DisplayedCombatant != null)
             {
@@ -40,7 +40,7 @@ namespace SkillBasedInit.patches
         private static string BuildTooltipText(AbstractActor actor)
         {
 
-            Mod.Log.Debug?.Write($"Building tooltip for {actor.DistinctId()}");
+            Mod.Log.Debug?.Log($"Building tooltip for {actor.DistinctId()}");
 
             List<string> chassisDetails = new List<string> { };
 
@@ -88,7 +88,7 @@ namespace SkillBasedInit.patches
                 chassisDetails.Add(new Text(Mod.LocalizedText.Tooltip[ModText.LT_TT_SHUTDOWN], new object[] { shutdownMod }).ToString());
                 initiativeBase += shutdownMod;
             }
-            Mod.Log.Debug?.Write($"  proneMod: {proneMod}  crippledMod: {crippledMod}  shutdownMod: {shutdownMod}");
+            Mod.Log.Debug?.Log($"  proneMod: {proneMod}  crippledMod: {crippledMod}  shutdownMod: {shutdownMod}");
 
             // MODS SHOWN AS PILOT
             List<string> pilotDetails = new List<string> { };
@@ -99,7 +99,7 @@ namespace SkillBasedInit.patches
                 int tacticsMod = selectedPilot.SBITacticsMod();
                 initiativeBase -= tacticsMod;
                 pilotDetails.Add(new Text(Mod.LocalizedText.Tooltip[ModText.LT_TT_TACTICS], new object[] { tacticsMod }).ToString());
-                Mod.Log.Debug?.Write($"  tacticsMod: {tacticsMod}");
+                Mod.Log.Debug?.Log($"  tacticsMod: {tacticsMod}");
 
                 if (actor.StatCollection.GetValue<int>(ModStats.STATE_PILOT_TAGS_INIT_MOD) != 0)
                 {
@@ -118,7 +118,7 @@ namespace SkillBasedInit.patches
                 {
                     initiativeBase += inspiredMod;
                     pilotDetails.Add(new Text(Mod.LocalizedText.Tooltip[ModText.LT_TT_INSPIRED], new object[] { inspiredMod }).ToString());
-                    Mod.Log.Debug?.Write($"  inspiredMod: {tacticsMod}");
+                    Mod.Log.Debug?.Log($"  inspiredMod: {tacticsMod}");
                 }
 
                 if (actor.StatCollection.GetValue<int>(ModStats.MOD_INJURY) != 0)
@@ -133,7 +133,7 @@ namespace SkillBasedInit.patches
             if (actor.StatCollection.GetValue<int>(ModStats.STATE_HESITATION) != 0)
             {
                 int hestiateMod = actor.StatCollection.GetValue<int>(ModStats.STATE_HESITATION);
-                Mod.Log.Debug?.Write($"  hestiationMod: {hestiateMod}");
+                Mod.Log.Debug?.Log($"  hestiationMod: {hestiateMod}");
                 initiativeBase += hestiateMod;
                 pilotDetails.Add(new Text(Mod.LocalizedText.Tooltip[ModText.LT_TT_HESITATION], new object[] { hestiateMod }).ToString());
             }
@@ -141,7 +141,7 @@ namespace SkillBasedInit.patches
             if (actor.StatCollection.GetValue<int>(ModStats.STATE_CALLED_SHOT) != 0)
             {
                 int calledShotMod = actor.StatCollection.GetValue<int>(ModStats.STATE_CALLED_SHOT);
-                Mod.Log.Debug?.Write($"  calledShotMod: {calledShotMod}");
+                Mod.Log.Debug?.Log($"  calledShotMod: {calledShotMod}");
                 initiativeBase += calledShotMod;
                 pilotDetails.Add(new Text(Mod.LocalizedText.Tooltip[ModText.LT_TT_CALLED_SHOT], new object[] { calledShotMod }).ToString());
             }
@@ -149,7 +149,7 @@ namespace SkillBasedInit.patches
             if (actor.StatCollection.GetValue<int>(ModStats.STATE_VIGILIANCE) != 0)
             {
                 int vigilanceMod = actor.StatCollection.GetValue<int>(ModStats.STATE_VIGILIANCE);
-                Mod.Log.Debug?.Write($"  vigilanceMod: {vigilanceMod}");
+                Mod.Log.Debug?.Log($"  vigilanceMod: {vigilanceMod}");
                 initiativeBase += vigilanceMod;
                 pilotDetails.Add(new Text(Mod.LocalizedText.Tooltip[ModText.LT_TT_VIGILANCE], new object[] { vigilanceMod }).ToString());
             }
@@ -158,24 +158,24 @@ namespace SkillBasedInit.patches
             pilotDetails.Add(new Text(Mod.LocalizedText.Tooltip[ModText.LT_TT_RANDOM],
                 new object[] { randomnessBounds[0], randomnessBounds[1] }).ToString());
 
-            Mod.Log.Debug?.Write($"randomnessBounds => Min: {randomnessBounds[0]}  Max: {randomnessBounds[1]}");
+            Mod.Log.Debug?.Log($"randomnessBounds => Min: {randomnessBounds[0]}  Max: {randomnessBounds[1]}");
 
             // Finally, randomness bounds. These should be negatives
             int minRandomMod = randomnessBounds[0];
             int maxRandomMod = randomnessBounds[1];
 
             // Highest init = base + minimumRandomness => base + minRandom
-            int maxInitVal = Math.Min(initiativeBase + minRandomMod, Mod.MaxPhase);
-            Mod.Log.Debug?.Write($"  initiativeBase: {initiativeBase} + minRandomMod: {minRandomMod} = maxInit: {maxInitVal}");
+            int maxInitVal = Math.Min(initiativeBase + minRandomMod, ModConsts.MaxPhase);
+            Mod.Log.Debug?.Log($"  initiativeBase: {initiativeBase} + minRandomMod: {minRandomMod} = maxInit: {maxInitVal}");
 
             // Lowest init = base + maxRandom => base + maxRandom
-            int minInitVal = Math.Max(initiativeBase + maxRandomMod, Mod.MinPhase);
-            Mod.Log.Debug?.Write($"  initiativeBase: {initiativeBase} + maxRandomMod: {maxRandomMod} = minInit: {minInitVal}");
+            int minInitVal = Math.Max(initiativeBase + maxRandomMod, ModConsts.MinPhase);
+            Mod.Log.Debug?.Log($"  initiativeBase: {initiativeBase} + maxRandomMod: {maxRandomMod} = minInit: {minInitVal}");
 
             // Invert to phases for human display
             int maxPhase = InitiativeHelper.InitiativeToPhase(maxInitVal);
             int minPhase = InitiativeHelper.InitiativeToPhase(minInitVal);
-            Mod.Log.Debug?.Write($"  maxPhase: {maxPhase}  minPhase: {minPhase}");
+            Mod.Log.Debug?.Log($"  maxPhase: {maxPhase}  minPhase: {minPhase}");
 
             List<string> toolTipDetails = new List<string> { };
             toolTipDetails.Add(String.Join(", ", chassisDetails.ToArray()));

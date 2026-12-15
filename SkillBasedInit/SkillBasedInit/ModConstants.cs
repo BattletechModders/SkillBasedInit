@@ -3,6 +3,8 @@ namespace SkillBasedInit
 {
     public class ModConsts
     {
+        public const int MaxPhase = 30;
+        public const int MinPhase = 1;
     }
 
     public class ModTags

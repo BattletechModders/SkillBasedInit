@@ -132,7 +132,7 @@ namespace SkillBasedInit.Helper
         public static float GetUnitTonnage(this AbstractActor actor)
         {
 
-            Mod.Log.Debug?.Write($"Calculating unit tonnage for actor: {actor.DistinctId()}");
+            Mod.Log.Debug?.Log($"Calculating unit tonnage for actor: {actor.DistinctId()}");
             float tonnage;
             if (actor is Turret)
             {
@@ -140,51 +140,51 @@ namespace SkillBasedInit.Helper
                 if (actorTags != null && actorTags.Contains("unit_light"))
                 {
                     tonnage = Mod.Config.Turret.LightTonnage;
-                    Mod.Log.Debug?.Write($" -- unit is a unit_light turret, using tonnage: {tonnage}");
+                    Mod.Log.Debug?.Log($" -- unit is a unit_light turret, using tonnage: {tonnage}");
                 }
                 else if (actorTags != null && actorTags.Contains("unit_medium"))
                 {
                     tonnage = Mod.Config.Turret.MediumTonnage;
-                    Mod.Log.Debug?.Write($" -- unit is unit_medium turret, using tonnage: {tonnage}");
+                    Mod.Log.Debug?.Log($" -- unit is unit_medium turret, using tonnage: {tonnage}");
                 }
                 else if (actorTags != null && actorTags.Contains("unit_heavy"))
                 {
                     tonnage = Mod.Config.Turret.HeavyTonnage;
-                    Mod.Log.Debug?.Write($" -- unit is a unit_heavy turret, using tonnage: {tonnage}");
+                    Mod.Log.Debug?.Log($" -- unit is a unit_heavy turret, using tonnage: {tonnage}");
                 }
                 else
                 {
                     tonnage = Mod.Config.Turret.DefaultTonnage;
-                    Mod.Log.Debug?.Write($" -- unit is tagless turret, using tonnage: {tonnage}");
+                    Mod.Log.Debug?.Log($" -- unit is tagless turret, using tonnage: {tonnage}");
                 }
             }
             else if (actor is Vehicle vehicle)
             {
                 tonnage = vehicle.tonnage;
-                Mod.Log.Debug?.Write($" -- unit is a vehicle, using tonnage: {tonnage}");
+                Mod.Log.Debug?.Log($" -- unit is a vehicle, using tonnage: {tonnage}");
             }
             else if (actor is Mech mech)
             {
                 if (mech.IsVehicle())
                 {
                     tonnage = mech.tonnage;
-                    Mod.Log.Debug?.Write($" -- unit is a fake vehicle, using tonnage: {tonnage}");
+                    Mod.Log.Debug?.Log($" -- unit is a fake vehicle, using tonnage: {tonnage}");
                 }
                 else if (mech.IsNaval())
                 {
                     tonnage = mech.tonnage;
-                    Mod.Log.Debug?.Write($" -- unit is a naval unit, using tonnage: {tonnage}");
+                    Mod.Log.Debug?.Log($" -- unit is a naval unit, using tonnage: {tonnage}");
                 }
                 else if (mech.IsTrooper())
                 {
                     TrooperSquad squad = mech as TrooperSquad;
                     tonnage = (float)Math.Ceiling(squad.tonnage / squad.info.SquadInfo.Troopers);
-                    Mod.Log.Debug?.Write($" -- unit is a trooper squad, using tonnage: {tonnage}");
+                    Mod.Log.Debug?.Log($" -- unit is a trooper squad, using tonnage: {tonnage}");
                 }
                 else
                 {
                     tonnage = mech.tonnage;
-                    Mod.Log.Debug?.Write($" -- unit is a mech, using tonnage: {tonnage}");
+                    Mod.Log.Debug?.Log($" -- unit is a mech, using tonnage: {tonnage}");
                 }
 
             }
@@ -192,7 +192,7 @@ namespace SkillBasedInit.Helper
             {
                 UnitCfg unitConfig = actor.GetUnitConfig();
                 tonnage = unitConfig.DefaultTonnage;
-                Mod.Log.Debug?.Write($" -- unit tonnage is unknown, using tonnage: {tonnage}");
+                Mod.Log.Debug?.Log($" -- unit tonnage is unknown, using tonnage: {tonnage}");
             }
 
             return tonnage;
@@ -203,7 +203,7 @@ namespace SkillBasedInit.Helper
 
             if (mechDef == null || mechDef.Chassis == null) return 0;
 
-            Mod.Log.Debug?.Write($"Calculating unit tonnage for mechDef: {mechDef.Name}");
+            Mod.Log.Debug?.Log($"Calculating unit tonnage for mechDef: {mechDef.Name}");
             float tonnage;
 
             UnitCustomInfo customInfo = mechDef.GetCustomInfo();
@@ -229,7 +229,7 @@ namespace SkillBasedInit.Helper
             int initPhase = 0;
             foreach (KeyValuePair<int, int> kvp in opts.InitBaseByTonnage)
             {
-                Mod.Log.Debug?.Write($"  -- key: {kvp.Key}  value: {kvp.Value}");
+                Mod.Log.Debug?.Log($"  -- key: {kvp.Key}  value: {kvp.Value}");
                 if (unitTonnage <= kvp.Key)
                 {
                     initPhase = kvp.Value;
@@ -238,7 +238,7 @@ namespace SkillBasedInit.Helper
             }
             // Now invert to an initiative modifier
             int baseInit = InitiativeHelper.PhaseToInitiative(initPhase);
-            Mod.Log.Debug?.Write($"Using initPhase: {initPhase} => baseInit: {baseInit} for actor: {actor.DistinctId()} with tonnage: {unitTonnage}");
+            Mod.Log.Debug?.Log($"Using initPhase: {initPhase} => baseInit: {baseInit} for actor: {actor.DistinctId()} with tonnage: {unitTonnage}");
 
             return baseInit;
         }
@@ -262,7 +262,7 @@ namespace SkillBasedInit.Helper
 
             // Now invert to an initiative modifier
             int baseInit = InitiativeHelper.PhaseToInitiative(initPhase);
-            Mod.Log.Debug?.Write($"Using initPhase: {initPhase} => baseInit: {baseInit} for mechDef: {mechDef.Name} with tonnage: {unitTonnage}");
+            Mod.Log.Debug?.Log($"Using initPhase: {initPhase} => baseInit: {baseInit} for mechDef: {mechDef.Name} with tonnage: {unitTonnage}");
 
             return baseInit;
         }
@@ -274,12 +274,12 @@ namespace SkillBasedInit.Helper
             if (actor is Turret)
             {
                 typeMod = Mod.Config.Turret.TypeMod;
-                Mod.Log.Debug?.Write($"  -- unit is type turret, using typeMod: {typeMod}");
+                Mod.Log.Debug?.Log($"  -- unit is type turret, using typeMod: {typeMod}");
             }
             else if (actor is Vehicle)
             {
                 typeMod = Mod.Config.Vehicle.TypeMod;
-                Mod.Log.Debug?.Write($"  -- unit is type vehicle, using typeMod: {typeMod}");
+                Mod.Log.Debug?.Log($"  -- unit is type vehicle, using typeMod: {typeMod}");
             }
             else if (actor is Mech mech)
             {
@@ -289,34 +289,34 @@ namespace SkillBasedInit.Helper
                     if (customInfo.FakeVehicle)
                     {
                         typeMod = Mod.Config.Vehicle.TypeMod;
-                        Mod.Log.Debug?.Write($"  -- unit is type vehicle, using typeMod: {typeMod}");
+                        Mod.Log.Debug?.Log($"  -- unit is type vehicle, using typeMod: {typeMod}");
                     }
                     else if (customInfo.Naval)
                     {
                         typeMod = Mod.Config.Naval.TypeMod;
-                        Mod.Log.Debug?.Write($"  -- unit is type naval, using typeMod: {typeMod}");
+                        Mod.Log.Debug?.Log($"  -- unit is type naval, using typeMod: {typeMod}");
                     }
                     else if (customInfo.SquadInfo != null && customInfo.SquadInfo.Troopers > 1)
                     {
                         typeMod = Mod.Config.Trooper.TypeMod;
-                        Mod.Log.Debug?.Write($"  -- unit is type troopers, using typeMod: {typeMod}");
+                        Mod.Log.Debug?.Log($"  -- unit is type troopers, using typeMod: {typeMod}");
                     }
                     else
                     {
                         typeMod = Mod.Config.Mech.TypeMod;
-                        Mod.Log.Debug?.Write($"  -- unit is type mech, using typeMod: {typeMod}");
+                        Mod.Log.Debug?.Log($"  -- unit is type mech, using typeMod: {typeMod}");
                     }
                 }
                 else
                 {
                     typeMod = Mod.Config.Mech.TypeMod;
-                    Mod.Log.Debug?.Write($"  -- unit is type mech, using typeMod: {typeMod}");
+                    Mod.Log.Debug?.Log($"  -- unit is type mech, using typeMod: {typeMod}");
                 }
             }
             else
             {
                 typeMod = 0;
-                Mod.Log.Debug?.Write("  -- unit is unknown type, using 0 typeMod.");
+                Mod.Log.Debug?.Log("  -- unit is unknown type, using 0 typeMod.");
             }
 
             // Typemod is a phase modifier in config, so invert for init
@@ -326,35 +326,35 @@ namespace SkillBasedInit.Helper
         public static int GetTypeModifier(this MechDef mechDef)
         {
             if (mechDef == null || mechDef.Chassis == null) return 0;
-            Mod.Log.Debug?.Write($"Calculating type modifier for mechDef: {mechDef.Name}");
+            Mod.Log.Debug?.Log($"Calculating type modifier for mechDef: {mechDef.Name}");
 
             int typeMod = Mod.Config.Mech.TypeMod;
 
             UnitCustomInfo customInfo = mechDef.GetCustomInfo();
             if (customInfo == null)
             {
-                Mod.Log.Debug?.Write("Mechdef has no customInfo, using Mech config.");
+                Mod.Log.Debug?.Log("Mechdef has no customInfo, using Mech config.");
             }
             else
             {
                 if (customInfo.FakeVehicle)
                 {
-                    Mod.Log.Debug?.Write("Mechdef GetTypeMod returning vehicle typeMod.");
+                    Mod.Log.Debug?.Log("Mechdef GetTypeMod returning vehicle typeMod.");
                     typeMod = Mod.Config.Vehicle.TypeMod;
                 }
                 else if (customInfo.Naval)
                 {
-                    Mod.Log.Debug?.Write("Mechdef GetTypeMod returning naval typeMod.");
+                    Mod.Log.Debug?.Log("Mechdef GetTypeMod returning naval typeMod.");
                     typeMod = Mod.Config.Naval.TypeMod;
                 }
                 else if (customInfo.SquadInfo != null && customInfo.SquadInfo.Troopers > 1)
                 {
-                    Mod.Log.Debug?.Write("Mechdef GetTypeMod returning trooper typeMod.");
+                    Mod.Log.Debug?.Log("Mechdef GetTypeMod returning trooper typeMod.");
                     typeMod = Mod.Config.Trooper.TypeMod;
                 }
                 else
                 {
-                    Mod.Log.Debug?.Write("Mechdef GetTypeMod fallthrough, returning mech typeMod.");
+                    Mod.Log.Debug?.Log("Mechdef GetTypeMod fallthrough, returning mech typeMod.");
                 }
             }
 
@@ -382,7 +382,7 @@ namespace SkillBasedInit.Helper
             // Config is a phase mod, so invert
             int boundsMin = Mod.Config.Mech.ProneModifierMin * -1;
             int boundsMax = Mod.Config.Mech.ProneModifierMax * -1;
-            Mod.Log.Debug?.Write($"Unit: {mech.DistinctId()} is prone, raw bounds => min: {boundsMin} to max: {boundsMax}");
+            Mod.Log.Debug?.Log($"Unit: {mech.DistinctId()} is prone, raw bounds => min: {boundsMin} to max: {boundsMax}");
 
             Pilot pilot = actor.GetPilot();
             int pilotMod = pilot.SBIPilotingMod();
@@ -396,7 +396,7 @@ namespace SkillBasedInit.Helper
 
             // Add +1 to max BECUASE MICROSOFT SUCKS (see https://docs.microsoft.com/en-us/dotnet/api/system.random.next?view=net-6.0#system-random-next(system-int32-system-int32)
             int finalMod = Mod.Random.Next(adjustedMin, adjustedMax + 1);
-            Mod.Log.Debug?.Write($"  finalMod: {finalMod}");
+            Mod.Log.Debug?.Log($"  finalMod: {finalMod}");
             return finalMod;
         }
 
@@ -417,7 +417,7 @@ namespace SkillBasedInit.Helper
             bool isCrippled = false;
             if (actor is Vehicle vehicle)
             {
-                Mod.Log.Debug?.Write($"Checking true vehicle for crippled");
+                Mod.Log.Debug?.Log($"Checking true vehicle for crippled");
                 if (vehicle.IsLocationDestroyed(VehicleChassisLocations.Left) || vehicle.IsLocationDestroyed(VehicleChassisLocations.Right))
                     isCrippled = true;
             }
@@ -437,7 +437,7 @@ namespace SkillBasedInit.Helper
             int invertedMin = unitCfg.CrippledModifierMin * -1;
             int invertedMax = unitCfg.CrippledModifierMax * -1;
 
-            Mod.Log.Debug?.Write($"Unit: {actor.DistinctId()} is crippled, raw bounds => min: {invertedMin} " +
+            Mod.Log.Debug?.Log($"Unit: {actor.DistinctId()} is crippled, raw bounds => min: {invertedMin} " +
                 $"to max: {invertedMax}");
 
             Pilot pilot = actor.GetPilot();
@@ -452,7 +452,7 @@ namespace SkillBasedInit.Helper
 
             // Add +1 to max BECUASE MICROSOFT SUCKS (see https://docs.microsoft.com/en-us/dotnet/api/system.random.next?view=net-6.0#system-random-next(system-int32-system-int32)
             int finalMod = Mod.Random.Next(adjustedMin, adjustedMax + 1);
-            Mod.Log.Debug?.Write($"  finalMod: {finalMod}");
+            Mod.Log.Debug?.Log($"  finalMod: {finalMod}");
             return finalMod;
         }
 
@@ -483,7 +483,7 @@ namespace SkillBasedInit.Helper
             // BoundsMax are phase modifiers, so invert
             boundsMin *= -1;
             boundsMax *= -1;
-            Mod.Log.Debug?.Write($"Unit: {mech.DistinctId()} is shutdown, raw bounds => min: {boundsMin} to max: {boundsMax}");
+            Mod.Log.Debug?.Log($"Unit: {mech.DistinctId()} is shutdown, raw bounds => min: {boundsMin} to max: {boundsMax}");
 
             Pilot pilot = actor.GetPilot();
             int pilotMod = pilot.SBIPilotingMod();
@@ -495,11 +495,11 @@ namespace SkillBasedInit.Helper
             int adjustedMax = boundsMax - pilotMod;
             if (adjustedMax <= adjustedMin)
                 adjustedMax = adjustedMin + 1;
-            Mod.Log.Debug?.Write($"  adjustedMax: {adjustedMax} = max: {boundsMax} - pilotMod: {pilotMod}");
+            Mod.Log.Debug?.Log($"  adjustedMax: {adjustedMax} = max: {boundsMax} - pilotMod: {pilotMod}");
 
             // Add +1 to max BECUASE MICROSOFT SUCKS (see https://docs.microsoft.com/en-us/dotnet/api/system.random.next?view=net-6.0#system-random-next(system-int32-system-int32)
             int finalMod = Mod.Random.Next(adjustedMin, adjustedMax + 1);
-            Mod.Log.Debug?.Write($"  finalMod: {finalMod} = Random({adjustedMin}, {adjustedMax})");
+            Mod.Log.Debug?.Log($"  finalMod: {finalMod} = Random({adjustedMin}, {adjustedMax})");
             return finalMod;
         }
 
@@ -511,7 +511,7 @@ namespace SkillBasedInit.Helper
             UnitCfg unitCfg = actor.GetUnitConfig();
             int invertedMax = unitCfg.HesitationMax * -1;
             int invertedMin = unitCfg.HesitationMin * -1;
-            Mod.Log.Debug?.Write($"Unit: {actor.DistinctId()} hestiation raw bounds => min: {invertedMin} to max: {invertedMax}");
+            Mod.Log.Debug?.Log($"Unit: {actor.DistinctId()} hestiation raw bounds => min: {invertedMin} to max: {invertedMax}");
 
             // Invert because we assume the range is negative
             // Add +1 to max BECUASE MICROSOFT SUCKS (see https://docs.microsoft.com/en-us/dotnet/api/system.random.next?view=net-6.0#system-random-next(system-int32-system-int32)
@@ -521,10 +521,10 @@ namespace SkillBasedInit.Helper
             int actorMod = actor.StatCollection.GetValue<int>(ModStats.MOD_HESITATION) * -1;
 
             int finalMod = rawMod + actorMod;
-            Mod.Log.Debug?.Write($"Hesitation penalty: {finalMod} = rawMod: {rawMod} + actorMod: {actorMod}");
+            Mod.Log.Debug?.Log($"Hesitation penalty: {finalMod} = rawMod: {rawMod} + actorMod: {actorMod}");
             if (finalMod < 0)
             {
-                Mod.Log.Debug?.Write("Normalizing penalty < 0 to 0");
+                Mod.Log.Debug?.Log("Normalizing penalty < 0 to 0");
                 finalMod = 0;
             }
             return finalMod;
@@ -540,24 +540,24 @@ namespace SkillBasedInit.Helper
             UnitCfg unitCfg = target.GetUnitConfig();
             int invertedMin = unitCfg.CalledShotRandMin * -1;
             int invertedMax = unitCfg.CalledShotRandMax * -1;
-            Mod.Log.Debug?.Write($"Unit: {target.DistinctId()} raw called shot raw bounds => min: {invertedMin} to max: {invertedMax}");
+            Mod.Log.Debug?.Log($"Unit: {target.DistinctId()} raw called shot raw bounds => min: {invertedMin} to max: {invertedMax}");
 
             // Assume the stat is a phase modifier, so invert
             int targetCSMod = target.StatCollection.GetValue<int>(ModStats.MOD_CALLED_SHOT_TARGET) * -1;
             int targetSkillMod = target.GetPilot().AverageGutsAndTacticsMod();
             int targetMod = targetCSMod + targetSkillMod;
-            Mod.Log.Debug?.Write($"Target calledShotMod: {targetMod} = calledShotMod: {targetCSMod} + skillMod: {targetSkillMod}");
+            Mod.Log.Debug?.Log($"Target calledShotMod: {targetMod} = calledShotMod: {targetCSMod} + skillMod: {targetSkillMod}");
 
             // Assume the stat is a phase modifier, so invert
             int attackerCSMod = attacker.StatCollection.GetValue<int>(ModStats.MOD_CALLED_SHOT_ATTACKER) * -1;
             int attackerSkillMod = attacker.GetPilot().AverageGunneryAndTacticsMod();
             int attackerMod = attackerCSMod + attackerSkillMod;
-            Mod.Log.Debug?.Write($"Attacker calledShotMod: {attackerMod} = calledShotMod: {attackerCSMod} + skillMod: {attackerSkillMod}");
+            Mod.Log.Debug?.Log($"Attacker calledShotMod: {attackerMod} = calledShotMod: {attackerCSMod} + skillMod: {attackerSkillMod}");
 
             int actorDelta = attackerMod - targetMod;
             if (actorDelta < 0)
                 actorDelta = 0;
-            Mod.Log.Debug?.Write($"actor delta: {actorDelta} = attackerMod: {attackerMod} - targetMod: {targetMod}");
+            Mod.Log.Debug?.Log($"actor delta: {actorDelta} = attackerMod: {attackerMod} - targetMod: {targetMod}");
 
             int adjustedMin = invertedMin + actorDelta;
             int adjustedMax = invertedMax + actorDelta;
@@ -566,11 +566,11 @@ namespace SkillBasedInit.Helper
 
             // Add +1 to max BECUASE MICROSOFT SUCKS (see https://docs.microsoft.com/en-us/dotnet/api/system.random.next?view=net-6.0#system-random-next(system-int32-system-int32)
             int finalMod = Mod.Random.Next(adjustedMin, adjustedMax + 1);
-            Mod.Log.Debug?.Write($"Called shot penalty: {finalMod} from Rand({adjustedMin}, {adjustedMax}) ");
+            Mod.Log.Debug?.Log($"Called shot penalty: {finalMod} from Rand({adjustedMin}, {adjustedMax}) ");
 
             if (finalMod < 0)
             {
-                Mod.Log.Debug?.Write("Normalizing penalty < 0 to 0");
+                Mod.Log.Debug?.Log("Normalizing penalty < 0 to 0");
                 finalMod = 0;
             }
 
@@ -594,16 +594,16 @@ namespace SkillBasedInit.Helper
             int skillMod = actor.GetPilot().AverageGutsAndTacticsMod() * -1;
 
             int adjustedMin = invertedMin + actorMod + skillMod;
-            Mod.Log.Debug?.Write($"  adjustedMin: {adjustedMin} = invertedMin: {invertedMin} + actorMod: {actorMod} + skillMod: {skillMod})");
+            Mod.Log.Debug?.Log($"  adjustedMin: {adjustedMin} = invertedMin: {invertedMin} + actorMod: {actorMod} + skillMod: {skillMod})");
             int adjustedMax = invertedMax + actorMod + skillMod;
-            Mod.Log.Debug?.Write($"  adjustedMax: {adjustedMax} = invertedMin: {invertedMax} + actorMod: {actorMod} + skillMod: {skillMod})");
+            Mod.Log.Debug?.Log($"  adjustedMax: {adjustedMax} = invertedMin: {invertedMax} + actorMod: {actorMod} + skillMod: {skillMod})");
 
             // Add +1 to max BECUASE MICROSOFT SUCKS (see https://docs.microsoft.com/en-us/dotnet/api/system.random.next?view=net-6.0#system-random-next(system-int32-system-int32)
             int finalMod = Mod.Random.Next(adjustedMax, adjustedMin + 1);
-            Mod.Log.Debug?.Write($"Vigilance bonus: {finalMod} = min:{adjustedMin} to max: {adjustedMax}");
+            Mod.Log.Debug?.Log($"Vigilance bonus: {finalMod} = min:{adjustedMin} to max: {adjustedMax}");
             if (finalMod > 0)
             {
-                Mod.Log.Debug?.Write("Normalizing bonus > 0 to 0");
+                Mod.Log.Debug?.Log("Normalizing bonus > 0 to 0");
                 finalMod = 0;
             }
             return finalMod;

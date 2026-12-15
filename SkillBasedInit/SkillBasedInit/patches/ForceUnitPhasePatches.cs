@@ -15,25 +15,25 @@ namespace SkillBasedInit.Patches
 
         public static void Postfix(Mech __instance, string sourceID, int stackItemUID)
         {
-            Mod.Log.Trace?.Write("M:CK:post - entered.");
-            Mod.Log.Debug?.Write($"Completing knockdown for actor: {__instance.DistinctId()} from sourceID:{sourceID} stackItemUID:{stackItemUID}.");
+            Mod.Log.Trace?.Log("M:CK:post - entered.");
+            Mod.Log.Debug?.Log($"Completing knockdown for actor: {__instance.DistinctId()} from sourceID:{sourceID} stackItemUID:{stackItemUID}.");
 
-            bool applyNextTurn = __instance.HasActivatedThisRound || __instance.Initiative >= Mod.MaxPhase;
+            bool applyNextTurn = __instance.HasActivatedThisRound || __instance.Initiative >= ModConsts.MaxPhase;
             if (applyNextTurn)
             {
-                Mod.Log.Debug?.Write("Actor has already acted, applying prone modifier next turn.");
+                Mod.Log.Debug?.Log("Actor has already acted, applying prone modifier next turn.");
                 return;
             }
 
             int penalty = __instance.ProneInitMod();
             if (penalty == 0) return; // Nothing to do
 
-            Mod.Log.Info?.Write($"Applying penalty: {penalty} to {__instance.DistinctId()} with init: {__instance.Initiative} immediately.");
+            Mod.Log.Info?.Log($"Applying penalty: {penalty} to {__instance.DistinctId()} with init: {__instance.Initiative} immediately.");
 
             __instance.Initiative += penalty;
-            if (__instance.Initiative > Mod.MaxPhase)
+            if (__instance.Initiative > ModConsts.MaxPhase)
             {
-                __instance.Initiative = Mod.MaxPhase;
+                __instance.Initiative = ModConsts.MaxPhase;
             }
             __instance.Combat.MessageCenter.PublishMessage(new ActorPhaseInfoChanged(__instance.GUID));
 
@@ -56,17 +56,17 @@ namespace SkillBasedInit.Patches
         {
             if (!__runOriginal) return;
 
-            Mod.Log.Trace?.Write("ASS:OA:pre - entered.");
+            Mod.Log.Trace?.Log("ASS:OA:pre - entered.");
             IsMoraleAttack = __instance.isMoraleAttack;
             Attacker = __instance.owningActor;
         }
 
         public static void Postfix(AttackStackSequence __instance)
         {
-            Mod.Log.Trace?.Write("ASS:OA:post - entered.");
+            Mod.Log.Trace?.Log("ASS:OA:post - entered.");
             IsMoraleAttack = false;
             Attacker = null;
-            Mod.Log.Debug?.Write($"AttackStackSequence:OnAdded:prefix - Resetting IsMoraleAttack");
+            Mod.Log.Debug?.Log($"AttackStackSequence:OnAdded:prefix - Resetting IsMoraleAttack");
         }
     }
 
@@ -86,7 +86,7 @@ namespace SkillBasedInit.Patches
         {
             if (!__runOriginal) return;
 
-            Mod.Log.Trace?.Write("AA:FUOPD:pre - entered.");
+            Mod.Log.Trace?.Log("AA:FUOPD:pre - entered.");
 
             InvokeIsCalledShot = AttackStackSequence_OnAdded.IsMoraleAttack ? true : false;
 
@@ -100,16 +100,16 @@ namespace SkillBasedInit.Patches
 
         public static void Postfix(AbstractActor __instance, string sourceID, int stackItemUID, bool addedBySelf)
         {
-            Mod.Log.Trace?.Write("AA:FUOPD:post - entered.");
+            Mod.Log.Trace?.Log("AA:FUOPD:post - entered.");
             if (!InvokeIsCalledShot) return;
 
-            bool applyNextTurn = __instance.HasActivatedThisRound || __instance.Initiative >= Mod.MaxPhase;
+            bool applyNextTurn = __instance.HasActivatedThisRound || __instance.Initiative >= ModConsts.MaxPhase;
             int penalty = __instance.CalledShotInitMod(AttackStackSequence_OnAdded.Attacker);
             if (penalty == 0) return; // nothing to do
 
             if (applyNextTurn)
             {
-                Mod.Log.Info?.Write($"Applying penalty: {penalty} to {__instance.DistinctId()} with init: {PreInvokeInitiative} next turn.");
+                Mod.Log.Info?.Log($"Applying penalty: {penalty} to {__instance.DistinctId()} with init: {PreInvokeInitiative} next turn.");
                 __instance.StatCollection.ModifyStat<int>("self", -1, ModStats.STATE_CALLED_SHOT, StatCollection.StatOperation.Int_Add, penalty);
 
                 // Leave their init untouched on this round
@@ -117,13 +117,13 @@ namespace SkillBasedInit.Patches
             }
             else
             {
-                Mod.Log.Info?.Write($"Applying penalty: {penalty} to {__instance.DistinctId()} with init: {PreInvokeInitiative} immediately.");
+                Mod.Log.Info?.Log($"Applying penalty: {penalty} to {__instance.DistinctId()} with init: {PreInvokeInitiative} immediately.");
 
                 // The prefix call from CompleteKnockdown will have the actual initiative value, do not use the actor initiative
                 __instance.Initiative = PreInvokeInitiative + penalty;
-                if (__instance.Initiative > Mod.MaxPhase)
+                if (__instance.Initiative > ModConsts.MaxPhase)
                 {
-                    __instance.Initiative = Mod.MaxPhase;
+                    __instance.Initiative = ModConsts.MaxPhase;
                 }
                 __instance.Combat.MessageCenter.PublishMessage(new ActorPhaseInfoChanged(__instance.GUID));
             }
@@ -152,17 +152,17 @@ namespace SkillBasedInit.Patches
         {
             if (!__runOriginal) return;
 
-            Mod.Log.Trace?.Write("M:AMDE:post - entered.");
+            Mod.Log.Trace?.Log("M:AMDE:post - entered.");
 
             MoraleDefendSourceId = sourceID;
             MoraleDefendStackItemId = stackItemID;
-            Mod.Log.Debug?.Write($"Mech:ApplyMoraleDefendEffects:prefix - Recording sourceID:{MoraleDefendSourceId} stackItemUID:{MoraleDefendStackItemId}");
+            Mod.Log.Debug?.Log($"Mech:ApplyMoraleDefendEffects:prefix - Recording sourceID:{MoraleDefendSourceId} stackItemUID:{MoraleDefendStackItemId}");
         }
 
         public static void Postfix(Mech __instance)
         {
-            Mod.Log.Trace?.Write("M:AMDE:post - entered.");
-            Mod.Log.Debug?.Write($"Mech:ApplyMoraleDefendEffects:postfix - Removing sourceID:{MoraleDefendSourceId} stackItemUID:{MoraleDefendStackItemId}.");
+            Mod.Log.Trace?.Log("M:AMDE:post - entered.");
+            Mod.Log.Debug?.Log($"Mech:ApplyMoraleDefendEffects:postfix - Removing sourceID:{MoraleDefendSourceId} stackItemUID:{MoraleDefendStackItemId}.");
             MoraleDefendSourceId = null;
             MoraleDefendStackItemId = -1;
         }
@@ -181,8 +181,8 @@ namespace SkillBasedInit.Patches
         {
             if (!__runOriginal) return;
 
-            Mod.Log.Trace?.Write("AA:FUOPU:pre - entered.");
-            Mod.Log.Info?.Write($"AbstractActor:ForceUnitOnePhaseUp:prefix - sourceID:{sourceID} vs actor: {__instance.GUID}");
+            Mod.Log.Trace?.Log("AA:FUOPU:pre - entered.");
+            Mod.Log.Info?.Log($"AbstractActor:ForceUnitOnePhaseUp:prefix - sourceID:{sourceID} vs actor: {__instance.GUID}");
             if (sourceID == Mech_ApplyMoraleDefendEffects.MoraleDefendSourceId && stackItemUID == Mech_ApplyMoraleDefendEffects.MoraleDefendStackItemId)
             {
                 InvokeIsVigilance = true;
@@ -197,7 +197,7 @@ namespace SkillBasedInit.Patches
 
         public static void Postfix(AbstractActor __instance)
         {
-            Mod.Log.Trace?.Write("AA:FUOPU:post - entered.");
+            Mod.Log.Trace?.Log("AA:FUOPU:post - entered.");
             if (InvokeIsVigilance)
             {
 

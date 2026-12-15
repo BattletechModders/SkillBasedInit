@@ -13,42 +13,42 @@ namespace SkillBasedInit
         {
             if (!__runOriginal) return;
 
-            Mod.Log.Debug?.Write("CHUDPT::RPC - entered.");
+            Mod.Log.Debug?.Log("CHUDPT::RPC - entered.");
 
             if (__instance == null || ___phaseBars == null || !SharedState.Combat.TurnDirector.IsInterleaved) { return; }
 
             // TODO: FIX HARDCODED VALUE
             // Reconcile phase (from 1 - X) with display (X to 1)
-            int initNum = (Mod.MaxPhase + 1) - ___currentPhase;
+            int initNum = (ModConsts.MaxPhase + 1) - ___currentPhase;
             int[] phaseBounds = InitiativeHelper.CalcPhaseIconBounds(___currentPhase);
-            Mod.Log.Debug?.Write($" For currentPhase: {___currentPhase}  phaseBounds are: [ {phaseBounds[0]} {phaseBounds[1]} {phaseBounds[2]} {phaseBounds[3]} {phaseBounds[4]} ]");
+            Mod.Log.Debug?.Log($" For currentPhase: {___currentPhase}  phaseBounds are: [ {phaseBounds[0]} {phaseBounds[1]} {phaseBounds[2]} {phaseBounds[3]} {phaseBounds[4]} ]");
 
             for (int i = 0; i < 5; i++)
             {
                 if (phaseBounds[i] > initNum)
                 {
-                    Mod.Log.Debug?.Write($" Setting phase: {phaseBounds[i]} as past phase.");
+                    Mod.Log.Debug?.Log($" Setting phase: {phaseBounds[i]} as past phase.");
                     ___phaseBars[i].IndicatePastPhase();
                 }
                 else if (phaseBounds[i] == initNum)
                 {
-                    Mod.Log.Debug?.Write($" Setting phase: {phaseBounds[i]} as current phase.");
+                    Mod.Log.Debug?.Log($" Setting phase: {phaseBounds[i]} as current phase.");
                     ___phaseBars[i].IndicateCurrentPhase(isPlayer, hostility);
                 }
                 else
                 {
-                    Mod.Log.Debug?.Write($" Setting phase: {phaseBounds[i]} as future phase.");
+                    Mod.Log.Debug?.Log($" Setting phase: {phaseBounds[i]} as future phase.");
                     ___phaseBars[i].IndicateFuturePhase(isPlayer, hostility);
                 }
                 ___phaseBars[i].Text.SetText($"{phaseBounds[i]}");
 
             }
 
-            if (phaseBounds[0] != Mod.MaxPhase)
+            if (phaseBounds[0] != ModConsts.MaxPhase)
             {
                 ___phaseBars[0].Text.SetText("P");
             }
-            if (phaseBounds[4] != Mod.MinPhase)
+            if (phaseBounds[4] != ModConsts.MinPhase)
             {
                 ___phaseBars[4].Text.SetText("F");
             }
@@ -65,53 +65,55 @@ namespace SkillBasedInit
         {
             if (!__runOriginal) return;
 
-            Mod.Log.Trace?.Write($"CHUDPT:STP - entered at phase: {phase}.");
+            Mod.Log.Trace?.Log($"CHUDPT:STP - entered at phase: {phase}.");
 
             if (__instance == null || tracker == null || ___PhaseIcons == null)
             {
-                Mod.Log.Warn?.Write("Invalid state detect, __instance, tracker, or ___PhaseIcons were null. This should not happen!");
+                Mod.Log.Warning?.Log("Invalid state detect, __instance, tracker, or ___PhaseIcons were null. This should not happen!");
                 return;
             }
             if (___PhaseIcons.Count < 5)
             {
-                Mod.Log.Warn?.Write("___PhaseIcons has less than 5 selections, this should not happen!");
-                return;
-            }
-            if (!SharedState.Combat.TurnDirector.IsInterleaved)
-            {
-                Mod.Log.Warn?.Write("Asked to SetTrackerPhase, but combat is not interleaved - this should not happen!");
+                Mod.Log.Warning?.Log("___PhaseIcons has less than 5 selections, this should not happen!");
                 return;
             }
 
-            // Incoming phase value is Actor.Initiative, need to convert it figure out what pahse is represents
-            int phaseAsInit = (Mod.MaxPhase + 1) - phase;
-            if (phaseAsInit > Mod.MaxPhase)
+            // PhaseIcons should be 0-4, set to 'middle' value of 2
+            if (!SharedState.Combat.TurnDirector.IsInterleaved)
             {
-                phaseAsInit = Mod.MaxPhase;
-                Mod.Log.Info?.Write($"Invalid phase {phase} supplied, greater than MaxPhase: {Mod.MaxPhase}. Normalizing.");
+                Mod.Log.Debug?.Log("Combat is not interleaved - setting to phase 3");
+                ___PhaseIcons[2].AddIconTrackerToPhase(tracker);
             }
-            else if (phaseAsInit < Mod.MinPhase)
+
+            // Incoming phase value is Actor.Initiative, need to convert it figure out what pahse is represents
+            int phaseAsInit = (ModConsts.MaxPhase + 1) - phase;
+            if (phaseAsInit > ModConsts.MaxPhase)
             {
-                phaseAsInit = Mod.MinPhase;
-                Mod.Log.Info?.Write($"Invalid phase {phase} supplied, less than MinPhase: {Mod.MinPhase}. Normalizing.");
+                phaseAsInit = ModConsts.MaxPhase;
+                Mod.Log.Info?.Log($"Invalid phase {phase} supplied, greater than MaxPhase: {ModConsts.MaxPhase}. Normalizing.");
+            }
+            else if (phaseAsInit < ModConsts.MinPhase)
+            {
+                phaseAsInit = ModConsts.MinPhase;
+                Mod.Log.Info?.Log($"Invalid phase {phase} supplied, less than MinPhase: {ModConsts.MinPhase}. Normalizing.");
             }
             
             int[] bounds = InitiativeHelper.CalcPhaseIconBounds(___currentPhase);
             if (bounds == null || bounds.Length < 5)
             {
-                Mod.Log.Warn?.Write($"Calculated bounds are null or less than 5 for phase {phase}, this should not happen!");
+                Mod.Log.Warning?.Log($"Calculated bounds are null or less than 5 for phase {phase}, this should not happen!");
                 return;
             }
-            Mod.Log.Trace?.Write($"Phase {phase} is init {phaseAsInit} within currentPhase: {___currentPhase} with bounds: {bounds[0]}-{bounds[4]}");
+            Mod.Log.Trace?.Log($"Phase {phase} is init {phaseAsInit} within currentPhase: {___currentPhase} with bounds: {bounds[0]}-{bounds[4]}");
             
             if (phaseAsInit > bounds[1])
             {
-                Mod.Log.Trace?.Write($"  -- Phase icon is higher than {bounds[1]}, setting to P phase.");
+                Mod.Log.Trace?.Log($"  -- Phase icon is higher than {bounds[1]}, setting to P phase.");
                 ___PhaseIcons[0].AddIconTrackerToPhase(tracker);
             }
             else if (phaseAsInit < bounds[3])
             {
-                Mod.Log.Trace?.Write($"  -- Phase icon is higher than {bounds[3]}, setting to F phase.");
+                Mod.Log.Trace?.Log($"  -- Phase icon is higher than {bounds[3]}, setting to F phase.");
                 ___PhaseIcons[4].AddIconTrackerToPhase(tracker);
             }
             else
@@ -120,7 +122,7 @@ namespace SkillBasedInit
                 {
                     if (bounds[i] == phaseAsInit)
                     {
-                        Mod.Log.Trace?.Write($"  -- Setting phase icon for phaseAsInit: {phaseAsInit} / bounds: {bounds[i]} at index {i}");
+                        Mod.Log.Trace?.Log($"  -- Setting phase icon for phaseAsInit: {phaseAsInit} / bounds: {bounds[i]} at index {i}");
                         ___PhaseIcons[i].AddIconTrackerToPhase(tracker);
                     }
                 }
